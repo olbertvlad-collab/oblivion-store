@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Oblivion Store | MLBB</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root { --bg-dark: #0f0c29; --bg-mid: #302b63; --bg-light: #24243e; --accent: #8a2be2; --accent-hover: #9b4dca; --text-main: #ffffff; --text-muted: #a0a0b5; --card-bg: rgba(255, 255, 255, 0.05); --border-glow: 0 0 10px rgba(138, 43, 226, 0.5); }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: linear-gradient(270deg, var(--bg-dark), var(--bg-mid), var(--bg-light)); background-size: 400% 400%; animation: GradientAnim 15s ease infinite; color: var(--text-main); overflow-x: hidden; min-height: 100vh; }
+        @keyframes GradientAnim { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; background-image: radial-gradient(circle at 15% 50%, rgba(138, 43, 226, 0.15) 0%, transparent 50%), radial-gradient(circle at 85% 30%, rgba(0, 212, 255, 0.1) 0%, transparent 50%); }
+        .navbar { display: flex; justify-content: space-around; background: rgba(0,0,0,0.6); backdrop-filter: blur(10px); padding: 15px 0; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .nav-item { cursor: pointer; font-weight: bold; color: var(--text-muted); transition: 0.3s; }
+        .nav-item.active { color: var(--accent); text-shadow: var(--border-glow); }
+        .container { padding: 20px; display: none; animation: fadeIn 0.4s ease; }
+        .container.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .section-card { background: var(--card-bg); border-radius: 15px; padding: 20px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 4px 30px rgba(0,0,0,0.5); backdrop-filter: blur(5px); }
+        .header-logo { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+        .header-logo img { width: 60px; height: 60px; border-radius: 50%; box-shadow: var(--border-glow); }
+        .header-logo h1 { font-size: 24px; color: var(--accent); text-shadow: 2px 2px 4px rgba(0,0,0,0.8); }
+        .input-group { display: flex; gap: 10px; margin-bottom: 15px; }
+        input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: white; outline: none; font-size: 14px; }
+        input:focus { border-color: var(--accent); box-shadow: 0 0 5px var(--accent); }
+        .btn { background: var(--accent); color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; text-transform: uppercase; width: 100%; }
+        .btn:hover { background: var(--accent-hover); box-shadow: var(--border-glow); }
+        .btn:disabled { background: #555; cursor: not-allowed; box-shadow: none; }
+        .verify-result { margin-top: 10px; font-size: 14px; color: #4ade80; display: none; }
+        .verify-result span { color: #facc15; }
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .item-card { background: rgba(0,0,0,0.4); border: 2px solid transparent; border-radius: 10px; padding: 15px 10px; text-align: center; cursor: pointer; transition: 0.3s; }
+        .item-card.selected { border-color: var(--accent); background: rgba(138,43,226,0.2); box-shadow: var(--border-glow); }
+        .item-card .diamonds { font-weight: bold; font-size: 16px; margin-bottom: 5px; }
+        .item-card .price { color: #facc15; font-size: 14px; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: var(--bg-mid); padding: 25px; border-radius: 15px; width: 90%; max-width: 400px; border: 1px solid var(--accent); box-shadow: var(--border-glow); text-align: center; }
+        .payment-info { background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; margin: 15px 0; text-align: left; }
+        .copy-text { color: var(--accent); cursor: pointer; text-decoration: underline; }
+        .close-btn { background: #ff4757; margin-top: 10px; }
+        .order-history-item { background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px; margin-bottom: 10px; text-align: left; border-left: 3px solid var(--accent); }
+    </style>
+</head>
+<body>
+    <div class="particles"></div>
+
+    <div class="navbar">
+        <div class="nav-item active" onclick="switchTab('shop')">Магазин</div>
+        <div class="nav-item" onclick="switchTab('profile')">Профиль</div>
+    </div>
+
+    <div id="shop" class="container active">
+        <div class="header-logo">
+            <img src="https://ui-avatars.com/api/?name=OB&background=8a2be2&color=fff&size=128" alt="Logo">
+            <h1>OBLIVION STORE</h1>
+        </div>
+
+        <div class="section-card">
+            <h3>1. Введите данные аккаунта MLBB</h3>
+            <div class="input-group" style="margin-top: 10px;">
+                <input type="number" id="gameId" placeholder="User ID">
+                <input type="number" id="zoneId" placeholder="Zone ID" style="width: 40%;">
+            </div>
+            <button class="btn" id="verifyBtn" onclick="verifyId()">Проверить ID</button>
+            <div id="verifyResult" class="verify-result"></div>
+        </div>
+
+        <div class="section-card">
+            <h3>2. Выберите товар</h3>
+            <div class="grid" id="productGrid" style="margin-top: 15px;"></div>
+        </div>
+
+        <div class="section-card">
+            <h3>3. Оплата</h3>
+            <button class="btn" style="margin-top: 15px; background: #facc15; color: #000;" onclick="openPayment('sbp')">Оплатить СБП (Тинькофф)</button>
+            <button class="btn" style="margin-top: 10px; background: #26a17b;" onclick="openPayment('crypto')">Оплатить USDT (TRC20)</button>
+        </div>
+    </div>
+
+    <div id="profile" class="container">
+        <div class="section-card" style="text-align: center;">
+            <img id="tgAvatar" src="https://ui-avatars.com/api/?name=User&background=302b63&color=fff" style="width: 80px; border-radius: 50%; margin-bottom: 10px;">
+            <h2 id="tgName">Пользователь</h2>
+            <p style="color: var(--text-muted);">ID: <span id="tgId">0</span></p>
+        </div>
+        <div class="section-card">
+            <h3>История покупок</h3>
+            <div id="historyList" style="margin-top: 15px; text-align: center; color: var(--text-muted);">Загрузка...</div>
+        </div>
+    </div>
+
+    <div id="paymentModal" class="modal">
+        <div class="modal-content">
+            <h2>Оплата</h2>
+            <p>Вы выбрали: <b id="payDiamonds" style="color: var(--accent);">0</b> алмазов</p>
+            
+            <div id="paySbp" class="payment-info" style="display: none;">
+                <p>Сумма: <b style="color: #facc15;"><span id="payRub">0</span> ₽</b></p>
+                <p>Банк: <b>Тинькофф</b></p>
+                <p>Телефон: <b class="copy-text" onclick="copyText('89636666360')">89636666360</b></p>
+            </div>
+
+            <div id="payCrypto" class="payment-info" style="display: none;">
+                <p>Сеть: <b>Tron (TRC20)</b></p>
+                <p>Кошелек: <b class="copy-text" style="font-size: 11px;" onclick="copyText('TPvCZ8AajAxSvHNVGTx2cXn1aSwAKewkXs')">TPvCZ...ewkXs</b></p>
+            </div>
+
+            <button class="btn" id="confirmBtn" style="margin-top: 15px;" onclick="createOrder()">Я перевел(а) деньги</button>
+            <button class="btn close-btn" onclick="closePayment()">Отмена</button>
+        </div>
+    </div>
+
+    <script>
+        // API URL (Поменяй на IP своего сервера, если запускаешь не локально)
+        const API_URL = "http://127.0.0.1:8000/api";
+        
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        let tgUserId = 123456789; // Дефолт для тестов вне ТГ
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            tgUserId = tg.initDataUnsafe.user.id;
+            document.getElementById('tgName').innerText = tg.initDataUnsafe.user.first_name;
+            document.getElementById('tgId').innerText = tgUserId;
+        }
+
+        const prices = [
+            { diamonds: 165, price: 280 }, { diamonds: 280, price: 470 },
+            { diamonds: 570, price: 800 }, { diamonds: 1155, price: 1599 },
+            { diamonds: 1765, price: 2399 }, { diamonds: 3000, price: 3900 },
+            { diamonds: 6000, price: 7750 }
+        ];
+
+        let selectedItem = null;
+        let selectedMethod = null;
+        let isIdVerified = false;
+
+        const grid = document.getElementById('productGrid');
+        prices.forEach((item, index) => {
+            const card = document.createElement('div');
+            card.className = 'item-card';
+            card.innerHTML = `<div class="diamonds">💎 ${item.diamonds}</div><div class="price">${item.price} ₽</div>`;
+            card.onclick = () => {
+                document.querySelectorAll('.item-card').forEach(el => el.classList.remove('selected'));
+                card.classList.add('selected');
+                selectedItem = item;
+            };
+            grid.appendChild(card);
+        });
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.container').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tabId === 'profile') loadHistory();
+        }
+
+        async function verifyId() {
+            const gameId = document.getElementById('gameId').value;
+            const zoneId = document.getElementById('zoneId').value;
+            const resBox = document.getElementById('verifyResult');
+            const btn = document.getElementById('verifyBtn');
+
+            if (!gameId || !zoneId) return tg.showAlert("Введите Game ID и Zone ID");
+
+            resBox.style.display = "block";
+            resBox.innerHTML = "<span style='color:#a0a0b5'>⏳ Ищем аккаунт...</span>";
+            btn.disabled = true;
+
+            try {
+                const req = await fetch(`${API_URL}/verify_mlbb`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ game_id: gameId, zone_id: zoneId })
+                });
+                const data = await req.json();
+                
+                if (data.status === 'success') {
+                    resBox.innerHTML = `✅ Найден!<br>Ник: <span>${data.nickname}</span><br>Регион: <span>${data.region}</span>`;
+                    isIdVerified = true;
+                } else {
+                    resBox.innerHTML = `<span style='color:#ff4757'>❌ Ошибка: ${data.detail}</span>`;
+                }
+            } catch (e) {
+                resBox.innerHTML = "<span style='color:#ff4757'>❌ Ошибка связи с сервером</span>";
+            }
+            btn.disabled = false;
+        }
+
+        function openPayment(method) {
+            if (!selectedItem) return tg.showAlert("Выберите товар!");
+            if (!isIdVerified) return tg.showAlert("Сначала проверьте игровой ID!");
+
+            selectedMethod = method;
+            document.getElementById('payDiamonds').innerText = selectedItem.diamonds;
+            document.getElementById('payRub').innerText = selectedItem.price;
+            document.getElementById('paySbp').style.display = method === 'sbp' ? 'block' : 'none';
+            document.getElementById('payCrypto').style.display = method === 'crypto' ? 'block' : 'none';
+            document.getElementById('paymentModal').style.display = 'flex';
+        }
+
+        function closePayment() {
+            document.getElementById('paymentModal').style.display = 'none';
+        }
+
+        async function createOrder() {
+            const btn = document.getElementById('confirmBtn');
+            btn.disabled = true;
+            btn.innerText = "Создание заказа...";
+
+            const payload = {
+                tg_id: tgUserId,
+                game_id: document.getElementById('gameId').value,
+                zone_id: document.getElementById('zoneId').value,
+                diamonds: selectedItem.diamonds,
+                price: selectedItem.price,
+                payment_method: selectedMethod
+            };
+
+            try {
+                const req = await fetch(`${API_URL}/create_order`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await req.json();
+                
+                if (data.status === 'success') {
+                    closePayment();
+                    tg.showAlert(`Заказ #${data.order_id} создан! Перейдите в чат с ботом и отправьте скриншот чека.`);
+                    tg.close(); // Закрываем WebApp
+                }
+            } catch (e) {
+                tg.showAlert("Ошибка при создании заказа. Сервер недоступен.");
+            }
+            btn.disabled = false;
+            btn.innerText = "Я перевел(а) деньги";
+        }
+
+        async function loadHistory() {
+            const list = document.getElementById('historyList');
+            try {
+                const req = await fetch(`${API_URL}/orders/${tgUserId}`);
+                const data = await req.json();
+                
+                if (data.length === 0) {
+                    list.innerHTML = "У вас пока нет заказов.";
+                    return;
+                }
+                
+                list.innerHTML = data.map(o => `
+                    <div class="order-history-item">
+                        <b>Заказ #${o.id}</b> — 💎 ${o.diamonds}<br>
+                        Статус: <span style="color: ${o.status === 'Ожидает оплаты' ? '#facc15' : '#4ade80'}">${o.status}</span><br>
+                        <small style="color: #a0a0b5">${new Date(o.date).toLocaleString()}</small>
+                    </div>
+                `).join('');
+            } catch (e) {
+                list.innerHTML = "Не удалось загрузить историю.";
+            }
+        }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(() => tg.showAlert("Скопировано: " + text));
+        }
+    </script>
+</body>
+</html>
